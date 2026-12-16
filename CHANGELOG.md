@@ -1,3 +1,8 @@
+## 2026-12-16 — Adoção operacional do ChatGPT Work
+
+- Após a avaliação OES-WORK (T1–T15), o responsável aprovou o Work como ambiente preferencial de coordenação e execução assistida. A [estratégia ChatGPT–Codex–GitHub](docs/governance/OES_ESTRATEGIA_DESENVOLVIMENTO_CHATGPT_CODEX_GITHUB_2026-11-07.md) incorpora o encaminhamento direto de tarefas e divergências ao Codex, com revisão independente e intervenção manual quando necessária.
+- A decisão preserva a arquitetura, as permissões e os gates vigentes. As condições experimentais dos testes não se tornam configurações operacionais.
+
 ## 2026-10-29 — CP340: validação conectada Django READ ONLY do leitor
 
 - CP340 registra o sucesso [Actions 40877254997](https://github.com/rogerio-raposo/observatorio-evidencias-saude/actions/runs/40877254997), commit `b44278b1`: identidade/sessão Django READ ONLY e cinco ACLs Q0 validadas em conexão real. Preflight Neon e correção mínima de ACL do leitor, `default_transaction_read_only=on` persistido. Secret READ ONLY `OES_PG_A4_READER_PASSWORD` mantido por decisão do usuário, sob governança proporcional; sem valores registrados. Executor Q0 HARD HOLD; Marco B OPEN, E9 NO-GO.

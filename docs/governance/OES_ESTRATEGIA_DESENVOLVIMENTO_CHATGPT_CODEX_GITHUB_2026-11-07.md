@@ -11,10 +11,19 @@ Usar o **ChatGPT** para coordenar decisões, preparar escopos e instruções del
 
 A estratégia foi exercitada nos incrementos do demonstrador Django: [PR #14](https://github.com/rogerio-raposo/observatorio-evidencias-saude/pull/14) (navegação), [PR #15](https://github.com/rogerio-raposo/observatorio-evidencias-saude/pull/15) (prévia sintética Q0→Q1→Q2) e [PR #16](https://github.com/rogerio-raposo/observatorio-evidencias-saude/pull/16) (clareza e usabilidade), todos integrados após revisão do diff e autorização expressa de merge.
 
+### Adoção do ChatGPT Work em 16/12/2026
+
+Após a avaliação OES-WORK (T1–T15), o responsável aprovou o **ChatGPT Work como ambiente preferencial de coordenação e execução assistida**. O responsável define prioridades, decide sobre autorizações e resolve exceções. Aplicam-se Django First, a proporcionalidade do Documento 362 e a [autonomia por escopo](../../AGENTS.md).
+
+- O Work encaminha o despacho ao Codex, preferencialmente fora do Codespace, recupera a resposta e confere as evidências. Em caso de divergência técnica, devolve ao Codex o ponto contestado e sua fundamentação para reanálise antes de concluir, conforme a seção 2.1.
+- Dentro do escopo autorizado e com acesso disponível, o Work opera o terminal do Codespace, transfere artefatos preservando integridade e confidencialidade, consulta o GitHub e o Neon/PostgreSQL e realiza testes no navegador, inclusive de interface, responsividade e sessão. Distingue resultados observados de relatos e explicita limitações. Solicita intervenção manual apenas quando necessária.
+- Antes de uma operação administrativa no GitHub, esclarecer a ação concreta, o alvo e os efeitos. As permissões existentes permanecem inalteradas. A disponibilidade de uma ferramenta ou a aprovação de um teste não amplia o despacho.
+- A adoção preserva os gates e as autorizações próprias de publicação, merge, workflows, operações conectadas, infraestrutura e credenciais. Não retoma atividades interrompidas. Conversas encerradas com exigência de dupla confirmação continuam sujeitas a ela.
+
 ## 2. Procedimento padrão por incremento
 
 1. **Freshness Gate:** conferir HEAD atual de `main`, `STATE.md`, `archive/handoffs/oes/README.md`, checkpoint vigente, Documento 362 e decisões específicas aplicáveis. Não assumir que o contexto de conversa corresponde à versão mais recente.
-2. **Delimitação no ChatGPT:** definir objetivo observável, componentes a reutilizar, critérios de aceitação, testes proporcionais, restrições e o que **não** é autorizado. Redigir prompt copiável ao Codex.
+2. **Delimitação no ChatGPT:** definir objetivo observável, componentes a reutilizar, critérios de aceitação, testes proporcionais, restrições e o que **não** é autorizado. Quando houver tarefa para o Codex, encaminhar diretamente o despacho delimitado sempre que possível.
 3. **Execução no Codex:** inspeção estática ou implementação em branch isolada; relatar arquivos, SHA, testes e resultados, capturas quando úteis, limitações e acessos utilizados. Evitar arquitetura paralela, verificadores redundantes e novos gates por microatividade.
 4. **Publicação controlada:** implementação local **não** equivale a publicação. Push e abertura de PR exigem autorização delimitada, que pode ser conjunta com a autorização de merge quando o responsável a conceder **expressamente** no mesmo despacho. Conferir antes os gatilhos automáticos do repositório, preservando workflows conectados desabilitados. A autorização conjunta não dispensa a verificação técnica do PR antes de executar o merge.
 5. **Revisão independente no ChatGPT:** analisar diff real do PR, contratos e invariantes, testes e limites. Evidência de teste **relatada** pelo Codex não equivale a teste **reexecutado** nem a CI GitHub aprovada. Destacar bloqueadores reais; não atrasar entrega por refinamentos cosméticos opcionais. Antes de exigir correções, observar o **Princípio do Contraditório Técnico Fundamentado** (seção 2.1).
@@ -52,6 +61,6 @@ A estratégia foi exercitada nos incrementos do demonstrador Django: [PR #14](ht
 
 ## 5. Retomada em nova conversa
 
-Ler primeiro `archive/handoffs/oes/README.md` e o checkpoint indicado; conferir `STATE.md` e `main` por Freshness Gate; carregar este documento como **regra de execução técnica**. Reconstituir brevemente o que está concluído, o que depende de autorização e o próximo incremento prioritário. Continuar a usar prompts prontos para colar no Codex, com publicação, revisão e merge como decisões separadas.
+Ler primeiro `archive/handoffs/oes/README.md` e o checkpoint indicado; conferir `STATE.md` e `main` por Freshness Gate; carregar este documento como **regra de execução técnica**. Reconstituir brevemente o que está concluído, o que depende de autorização e o próximo incremento prioritário. Usar o fluxo do Work acima. Se o encaminhamento direto estiver indisponível, fornecer instruções prontas para uso. Preservar as condições de publicação, revisão e merge da seção 2.
 
 **Não há obrigação de usar Codex para toda atividade:** tarefas pequenas de análise ou documentação podem ser feitas diretamente no ChatGPT e persistidas no GitHub, respeitando o escopo e as proteções da ferramenta.
