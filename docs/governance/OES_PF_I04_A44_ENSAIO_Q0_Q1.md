@@ -12,9 +12,20 @@ O responsável aprovou a separação dos objetivos segundo o [Documento 362, se�
 
 **Evidência acumulada.** O V7 demonstrou B aguardando o lock de A. A parou sem confirmação de persistência. No V8, o prazo de nove segundos incluiu a preparação de B e a abertura do observador. O prazo expirou sem comprovação da espera. A simulação offline reproduziu esse resultado com e sem bloqueio simulado. A causa das interrupções permanece indeterminada. Nas reconciliações, Q0 foi verificada com um recibo v1, sem recibo Q1, sessões writer ou locks advisory remanescentes. A concorrência completa segue pendente.
 
-**Retomada.** Suspender a evolução dos controladores e a criação de V9. Revisar offline o caminho A4.6-A e avaliar se é seguro reaproveitar Q0. A revisão deve distinguir uma questão ainda corrente de um resultado Q1 incerto. A ausência isolada do recibo não basta para autorizar nova tentativa. Não recriar Q0 nem reenviar Q1 automaticamente. Preservar as evidências e manter dados da fixture, credenciais e controladores fora do repositório público.
+### 18/12/2026 — A4.6-A concluída no Neon
 
-As autorizações V7 e V8 foram consumidas. Qualquer operação conectada requer autorização específica e delimitada, com pré-condições, recuperação e verificação final. Em caso de dúvida, interromper escritas e reconciliar por leitura. Permanecem os bloqueios de Q0 geral, Q1 conectado, HTTP mutante e E9.
+A primeira tentativa simples terminou em `HOLD` sem confirmação. A leitura posterior encontrou Q0 vigente e nenhum recibo Q1. A auditoria offline reproduziu SQL inválido no bloqueio da versão. O [PR #61](https://github.com/rogerio-raposo/observatorio-evidencias-saude/pull/61) manteve `FOR UPDATE` e removeu o alvo qualificado pelo esquema. O teste de regressão falhou antes da correção e a suíte ampliada passou com 66 testes após a integração em `90100d16`. O erro genérico anterior impede afirmar uma causa única.
+
+Na nova janela autorizada, o leitor confirmou Q0 v1 corrente, uma versão, nenhum recibo Q1, nenhuma sessão do escritor e nenhuma transação preparada. A conexão de leitura confirmou limites de 15 s por instrução e 2 s para bloqueio. O executor Django reutilizou a questão sintética e retornou `Q1_VERIFIED` em uma única chamada a `propose`, sem concorrência induzida.
+
+Em outro processo, o leitor confirmou `Q1_AND_HISTORICAL_Q0_VERIFIED`. Havia exatamente um recibo por comando e duas versões. A v1 histórica estava encerrada. A v2 vigente, com validade em aberto, apontava diretamente para a v1 e preservava o texto original. Ao final, o leitor observou zero sessões do escritor e zero transações preparadas. A cópia temporária voltou à base canônica limpa com a identificação privada desativada.
+
+### Retomada após a persistência
+
+- **A4.6-B pendente.** Preparar offline o uso de `review` para registrar identidades e contagens de referência. Em janela própria, reapresentar o mesmo comando uma vez, conferir o mesmo resultado e testar a justificativa divergente com a mesma chave por `conflict`. Exigir `Q1_CONFLICT_VERIFIED` e comparar versões e recibos por leitura independente após cada prova. Não recriar Q0.
+- **A4.6-C pendente.** A chave já persistida permite testar repetição, mas não disputa pela criação. Preparar um cenário de primeira transição, aproveitando a espera observada no V7 apenas como evidência parcial. Não iniciar V9.
+
+As janelas V7, V8 e A4.6-A estão encerradas. Qualquer nova operação conectada exige autorização específica. Diante de resultado incerto, parar as escritas e reconciliar por leitura, sem reenvio automático. Manter identificadores privados, credenciais e controladores fora do repositório público. Q0 geral HARD HOLD, Q1 conectado HOLD, escrita HTTP bloqueada e E9 NO-GO.
 
 ## Referência histórica — desenho integrado A4.4/A4.5
 

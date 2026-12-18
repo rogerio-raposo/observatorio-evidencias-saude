@@ -1,3 +1,9 @@
+## 2026-12-18 — A4.6-A concluída | Adendo ao CP351
+
+Após o [PR #61](https://github.com/rogerio-raposo/observatorio-evidencias-saude/pull/61), uma proposta Django persistiu Q1 no Neon. A leitura independente confirmou Q0 v1 histórica, Q1 v2 vigente, vínculo direto, texto original preservado e um recibo por comando. A janela foi encerrada. Consulte o [roteiro Q1](docs/governance/OES_PF_I04_A44_ENSAIO_Q0_Q1.md) para as evidências e os limites do ensaio.
+
+Este adendo substitui a próxima atividade de 17/12. Preparar offline A4.6-B (repetição sequencial e conflito). A4.6-C (concorrência na criação) permanece pendente. Sem nova execução autorizada. Marco B OPEN, Q0 geral HARD HOLD, Q1 conectado HOLD, escrita HTTP bloqueada e E9 NO-GO.
+
 ## 2026-12-17 — A4.6 | Adendo ao CP351
 
 **Decisão de 17/12/2026 · A4.6 aprovada.** O [roteiro Q1](docs/governance/OES_PF_I04_A44_ENSAIO_Q0_Q1.md) passa a separar persistência, idempotência e concorrência. Aplicar o [Documento 362, seção 5.2](docs/governance/362-decisao-simplificacao-proporcional-governanca-tecnica-oes-cp329.md). Próxima atividade limitada à revisão offline de A4.6-A e da possível reutilização de Q0. Não iniciar V9 nem repetir ensaios. As autorizações V7/V8 foram consumidas. Gates preservados.
