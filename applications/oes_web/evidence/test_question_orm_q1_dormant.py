@@ -247,3 +247,24 @@ class Q1OrmTests(SimpleTestCase):
         self.atomic.assert_called_once_with(using=q1.READER, durable=True)
         self.ledger.create.assert_not_called()
         self.update.assert_not_called()
+
+    def test_q1_locks_only_the_version_without_a_schema_qualified_of(self):
+        from django.db.backends.postgresql.base import DatabaseWrapper
+        from django.db.models import QuerySet
+        from .question_orm_transaction_offline import scoped_current_question
+
+        self.activate()
+        # Compile the real lock query, intercepting first() before any I/O.
+        versions = scoped_current_question(question_id=self.command.question_id, actor_id=self.actor)
+        self.current.return_value.using.return_value.filter.side_effect = versions.filter
+        with patch.object(QuerySet, "first", autospec=True, return_value=self.prior.first.return_value) as first:
+            self.submit()
+        first.assert_called_once()
+        query = first.call_args.args[0][:1].query
+        backend = DatabaseWrapper({"NAME": "offline"})
+        with patch.object(backend, "get_autocommit", return_value=False), patch.object(
+            backend, "ensure_connection", side_effect=AssertionError("unexpected database access")
+        ):
+            sql, _ = query.get_compiler(connection=backend).as_sql()
+        self.assertIn('FROM "core"."entity_version" WHERE', sql)
+        self.assertTrue(sql.endswith(" LIMIT 1 FOR UPDATE"), sql[-90:])
