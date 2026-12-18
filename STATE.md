@@ -1,3 +1,9 @@
+## 2026-12-18 — CP352 | A4.6 concluída no Neon
+
+**Checkpoint vigente** [CP352](archive/handoffs/oes/OES_Continuidade_2026-12-18_CP352.md). O [registro Q0 → Q1](docs/governance/OES_PF_I04_A44_ENSAIO_Q0_Q1.md) consolida persistência, idempotência e concorrência. Na disputa supervisionada, B aguardou A e recuperou o resultado sem criar outra versão. O leitor confirmou v1 histórica, v2 vigente e um recibo por comando.
+
+As janelas estão encerradas. As orientações de iniciar A4.6 nos adendos abaixo foram superadas. Avaliar offline como apresentar ao preparador uma prévia de Q2 e do roteamento preliminar a partir de Q1 confirmada, sem persistência ou envio HTTP. Marco B OPEN, Q0 geral HARD HOLD, Q1 conectado HOLD, escrita HTTP bloqueada, E9 NO-GO, Fase 4 CLOSED_METHODOLOGICAL_DOCUMENTARY_ONLY e Fase 5 NOT_STARTED.
+
 ## 2026-12-18 — A4.6-B concluída | Adendo ao CP351
 
 No Neon, o executor Django reconheceu a proposta Q1 repetida e rejeitou a mesma chave com justificativa diferente. Após cada prova, o leitor independente confirmou os mesmos dois recibos, as mesmas duas versões e o vínculo entre elas. A janela foi encerrada e o bloqueio da CLI foi restaurado.
