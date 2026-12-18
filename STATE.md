@@ -1,3 +1,9 @@
+## 2026-12-18 — A4.6-B concluída | Adendo ao CP351
+
+No Neon, o executor Django reconheceu a proposta Q1 repetida e rejeitou a mesma chave com justificativa diferente. Após cada prova, o leitor independente confirmou os mesmos dois recibos, as mesmas duas versões e o vínculo entre elas. A janela foi encerrada e o bloqueio da CLI foi restaurado.
+
+Esta atualização substitui a orientação de preparar B. A persistência (A) e a idempotência sequencial (B) estão demonstradas para a questão sintética. Resta a concorrência na primeira transição (C). Ver [evidências e proposta de ensaio](docs/governance/OES_PF_I04_A44_ENSAIO_Q0_Q1.md). Próximo passo limitado à avaliação offline da viabilidade de C. Marco B OPEN, Q0 geral HARD HOLD, Q1 conectado HOLD, escrita HTTP bloqueada e E9 NO-GO.
+
 ## 2026-12-18 — A4.6-A concluída | Adendo ao CP351
 
 Após o [PR #61](https://github.com/rogerio-raposo/observatorio-evidencias-saude/pull/61), uma proposta Django persistiu Q1 no Neon. A leitura independente confirmou Q0 v1 histórica, Q1 v2 vigente, vínculo direto, texto original preservado e um recibo por comando. A janela foi encerrada. Consulte o [roteiro Q1](docs/governance/OES_PF_I04_A44_ENSAIO_Q0_Q1.md) para as evidências e os limites do ensaio.
