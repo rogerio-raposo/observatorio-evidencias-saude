@@ -1,23 +1,78 @@
 {% load static %}
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OES — Proposta Q2 e roteamento preliminar</title><link rel="stylesheet" href="{% static 'evidence/styles.css' %}"></head>
-<body><main class="question-preview"><h1>Propor Q2 e roteamento preliminar</h1>
-<p id="q2-hold" role="status">Envio operacional bloqueado. Somente dados sintéticos preparatórios; nenhum registro Q2 ou de roteamento será persistido.</p>
-<p>PROPOSED_OFFLINE_ONLY. Admissibilidade NOT_DECIDED; revisão científica NOT_PERFORMED; investigação NOT_OPENED; E9 BLOCKED.</p>
-<p>N0–N4 e M0–M3 são propostas. Não determinam automaticamente investigação, produto ou monitoramento.</p>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OES — {% if scenario %}Prévia Q0 → Q1 → Q2{% else %}Proposta Q2 e roteamento preliminar{% endif %}</title>
+  <link rel="stylesheet" href="{% static 'evidence/styles.css' %}">
+</head>
+<body>
+<main class="question-preview q2-preview">
+{% if scenario %}
+  <p class="q2-label">OES · Exemplo sintético</p>
+  <h1>Da pergunta original à proposta de Q2</h1>
+  <p>Compare cinco situações fictícias. A seleção não consulta questões do banco nem altera sua conta.</p>
+  <nav aria-label="Cenários da prévia">
+    {% for key, item in scenarios %}
+      <a href="?previa={{ key }}"{% if key == scenario %} aria-current="page"{% endif %}>{{ item.0 }}</a>
+    {% endfor %}
+  </nav>
+  {% if illustration %}
+    <p class="notice" role="status"><strong>Simulação sem proposta.</strong> {{ illustration }}</p>
+  {% endif %}
+{% else %}
+  <h1>Propor Q2 e roteamento preliminar</h1>
+  {% if form %}<p><a href="?previa=conferida">Ver prévia sintética Q0 → Q1 → Q2</a></p>{% endif %}
+{% endif %}
 {% if result_message %}<p role="alert">{{ result_message }}</p>{% endif %}
-{% if proposal %}<section aria-label="Proposta preparatória offline"><h2>{{ proposal.question_id }} — Q1 versão {{ proposal.based_on_q1_version }}</h2>
-<p>Original Q0:</p><pre>{{ proposal.original_text }}</pre><p>Texto Q1:</p><pre>{{ proposal.normalized_text }}</pre>
-<p>Pergunta operacional: {{ proposal.operational_question }}</p><p>População: {{ proposal.population }}</p>
-<p>Intervenção/exposição: {{ proposal.exposure_or_intervention }}</p><p>Comparador: {{ proposal.comparator }}</p>
-<ul>{% for item in proposal.outcomes %}<li>{{ item }}</li>{% endfor %}</ul>
-<p>Classe {{ proposal.methodological_class }}; profundidade {{ proposal.depth }}; manutenção {{ proposal.maintenance }}.</p>
-<p>Justificativa: {{ proposal.routing_justification }}</p>
-<p>Proveniência {{ proposal.provenance.source }}: solicitação {{ proposal.provenance.request_id }}, ator {{ proposal.provenance.actor_id }}, fingerprint {{ proposal.provenance.fingerprint }}.</p>
-<p>Certeza: {{ proposal.certainty }}. {{ proposal.limitations }}</p></section>{% endif %}
+{% if proposal %}
+  {% if scenario %}<p class="q2-ok">Referência Q1 conferida com o recibo fictício do exemplo.</p>{% endif %}
+  <div class="q2-reference">
+    <section>
+      <p class="q2-label">Q0 · Original</p>
+      <h2>Pergunta original</h2>
+      <p class="q2-text">{{ proposal.original_text }}</p>
+    </section>
+    <section>
+      <p class="q2-label">Q1 · Versão {{ proposal.based_on_q1_version }}</p>
+      <h2>Texto normalizado</h2>
+      <p class="q2-text">{{ proposal.normalized_text }}</p>
+    </section>
+  </div>
+  <section class="q2-proposal" aria-label="Proposta preparatória offline">
+    <p class="q2-label">Q2 · Proposta sem registro</p>
+    <h2>Pergunta operacional</h2>
+    <p class="q2-text">{{ proposal.operational_question }}</p>
+    <dl>
+      <dt>População</dt><dd>{{ proposal.population }}</dd>
+      <dt>Intervenção ou exposição</dt><dd>{{ proposal.exposure_or_intervention }}</dd>
+      <dt>Comparador</dt><dd>{{ proposal.comparator }}</dd>
+      <dt>Desfechos</dt><dd><ul>{% for item in proposal.outcomes %}<li>{{ item }}</li>{% endfor %}</ul></dd>
+    </dl>
+    <div class="reading-guide">
+      <h2>Roteamento preliminar</h2>
+      <p>Classe <strong>{{ proposal.methodological_class }}</strong> · Profundidade <strong>{{ proposal.depth }}</strong> · Manutenção <strong>{{ proposal.maintenance }}</strong></p>
+      <p>{{ proposal.routing_justification }}</p>
+      <p>N0–N4 e M0–M3 são propostas. Não determinam automaticamente investigação, produto ou monitoramento.</p>
+    </div>
+    <details>
+      <summary>Referência e limites</summary>
+      <p>{{ proposal.question_id }} · {{ proposal.state }}</p>
+      {% if proposal.provenance %}
+        <p>{{ proposal.provenance.source }} · {{ proposal.certainty }}. {{ proposal.limitations }}</p>
+      {% else %}
+        <p>Dados fixos de demonstração. Nenhuma evidência científica foi avaliada.</p>
+      {% endif %}
+    </details>
+  </section>
+{% endif %}
+<p id="q2-hold">Envio operacional bloqueado. Nenhum registro Q2 ou de roteamento será persistido.</p>
+<p class="boundary">Admissibilidade não decidida (NOT_DECIDED). Revisão científica não realizada (NOT_PERFORMED). Investigação não aberta (NOT_OPENED). E9 bloqueado (BLOCKED).</p>
 {% if form %}<form method="post" action="{% url 'q2-routing' %}" aria-describedby="q2-hold">{% csrf_token %}
 {% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
 {% for field in form %}<div>{{ field.as_field_group }}</div>{% endfor %}
 <p>Os textos e a justificativa Q1 de referência devem corresponder literalmente ao recibo offline existente. A identidade vem da conta autenticada, nunca do formulário.</p>
 <button type="submit" disabled aria-describedby="q2-hold">Proposta indisponível</button></form>{% endif %}
+{% if scenario %}<p><a href="{% url 'q2-routing' %}">Voltar ao formulário Q2</a></p>{% endif %}
 <p><a href="{% url 'q1-propose' %}">Proposta Q1</a> · <a href="{% url 'home' %}">Catálogo</a></p></main></body></html>

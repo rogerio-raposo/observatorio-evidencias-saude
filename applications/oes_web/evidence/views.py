@@ -156,6 +156,26 @@ def q2_routing(request):
     except Exception:
         context["result_message"] = Q0_MESSAGES["identity"]
         return render(request, "evidence/q2_routing.html", context, status=503)
+    if "previa" in request.GET:
+        from .q2_preview import SCENARIOS, example_proposal
+        from .question_preparation import PreparationHold
+
+        scenario = request.GET.get("previa")
+        if (set(request.GET) != {"previa"} or len(request.GET.getlist("previa")) != 1
+                or scenario not in SCENARIOS):
+            raise Http404
+        context.update(scenario=scenario, scenarios=SCENARIOS.items(),
+                       illustration=SCENARIOS[scenario][1])
+        if scenario == "conferida":
+            try:
+                context["proposal"] = example_proposal(request.user)
+            except PermissionDenied:
+                return render(request, "evidence/q2_routing.html",
+                              {"result_message": Q0_MESSAGES["unauthorized"]}, status=403)
+            except PreparationHold:
+                return render(request, "evidence/q2_routing.html",
+                              {"result_message": "Não foi possível conferir a referência Q1 do exemplo."}, status=503)
+        return render(request, "evidence/q2_routing.html", context)
     context["form"] = Q2RoutingForm()
     return render(request, "evidence/q2_routing.html", context)
 

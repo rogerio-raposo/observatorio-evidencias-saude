@@ -20,6 +20,10 @@
 {% if confirmed_question_id %}<p>Questão confirmada: {{ confirmed_question_id }}</p>{% endif %}
 {% if access_message %}<p role="alert">{{ access_message }}</p>{% endif %}
 {% if form %}
+{% if not mb_private %}
+{% url 'q2-routing' as q2_url %}
+{% if q2_url %}<p><a href="{{ q2_url }}?previa=conferida">Comparar Q0, Q1 e Q2 no exemplo sintético</a></p>{% endif %}
+{% endif %}
 <form method="post" action="{% url 'q0-register' %}" aria-describedby="q0-write-hold">
 {% csrf_token %}
 {% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
