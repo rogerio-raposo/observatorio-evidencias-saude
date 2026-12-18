@@ -1,3 +1,13 @@
+## 2026-12-18 — Prévia Q0 → Q1 → Q2 integrada | Adendo ao CP352
+
+A próxima atividade offline do [CP352](archive/handoffs/oes/OES_Continuidade_2026-12-18_CP352.md) está concluída. O [PR #65](https://github.com/rogerio-raposo/observatorio-evidencias-saude/pull/65) foi integrado à `main` em `ebab150d47a6ceb9951bda2881be16c0a63e2cd8`. A prévia Django restrita ao preparador autorizado apresenta Q0, Q1 (referência sintética conferida), Q2 e roteamento preliminar na mesma página; quatro cenários ilustram impedimentos sem exibir proposta. O retorno ao formulário Q2 mantém a submissão desabilitada.
+
+- Suíte oficial `evidence.tests` (210 testes, incluindo oito novos) e sessões SQLite com configurações próprias (15 testes) aprovadas. A descoberta geral com configuração padrão reproduziu os mesmos 22 problemas da base: 15 de configuração das sessões, resolvidos na execução dedicada, e sete falhas preexistentes de Q0. Não foram identificadas regressões novas. [CI offline pós-merge](https://github.com/rogerio-raposo/observatorio-evidencias-saude/actions/runs/50348460086) SUCCESS.
+- Inspeção Chromium em 390, 810 e 1440 px do HTML gerado pelo Django a partir do commit integrado, com mocks de identidade/autorização e conexões ao banco bloqueadas. Q0/Q1 empilhados no celular e lado a lado nas larguras maiores, sem rolagem horizontal indevida. Cinco seletores, mensagens negativas, detalhes explicativos e retorno ao formulário conferidos. Serviço estático temporário em porta privada, encerrado ao final. A inspeção não testa sessão real, recibos Q1 do Neon ou persistência Q2.
+- O próximo encaminhamento proposto é avaliar offline a lacuna de armazenamento e o desenho mínimo de Q2/Routing Record conforme o [contrato PF-I04](docs/governance/315-pf-i04-contrato-minimo-piloto-funcional-candidato.md), reutilizando Django/PostgreSQL e os contratos existentes. Esta proposta não autoriza implementação, DDL, execução conectada nem habilitação HTTP.
+
+CP352 permanece vigente e registra o ensaio A4.6. As janelas conectadas estão encerradas. Marco B OPEN, Q0 geral HARD HOLD, Q1 conectado HOLD, escrita HTTP bloqueada, E9 NO-GO, Fase 4 CLOSED_METHODOLOGICAL_DOCUMENTARY_ONLY e Fase 5 NOT_STARTED.
+
 ## 2026-12-18 — CP352 | A4.6 concluída no Neon
 
 **Checkpoint vigente** [CP352](archive/handoffs/oes/OES_Continuidade_2026-12-18_CP352.md). O [registro Q0 → Q1](docs/governance/OES_PF_I04_A44_ENSAIO_Q0_Q1.md) consolida persistência, idempotência e concorrência. Na disputa supervisionada, B aguardou A e recuperou o resultado sem criar outra versão. O leitor confirmou v1 histórica, v2 vigente e um recibo por comando.
