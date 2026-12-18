@@ -308,9 +308,16 @@ class DjangoQ0Repository:
             original_text=command.original_text, preparation_stage="q0_draft",
             normalized_text__isnull=True,
         )
-        prior = scoped_current_question(question_id=command.question_id, actor_id=actor_id).using(
-            self.alias).filter(Exists(draft), version_no=command.expected_version).select_for_update(
-            of=("self",)).values("entity_uuid", "version_uuid").first()
+        # Only entity_version is in the outer FROM. PostgreSQL rejects a
+        # schema-qualified table name in FOR UPDATE OF.
+        prior = (
+            scoped_current_question(question_id=command.question_id, actor_id=actor_id)
+            .using(self.alias)
+            .filter(Exists(draft), version_no=command.expected_version)
+            .select_for_update()
+            .values("entity_uuid", "version_uuid")
+            .first()
+        )
         if prior is None:
             raise PreparationConflict("HOLD: stale, incompatible or inaccessible Q0")
         entity_uuid, previous_uuid = prior["entity_uuid"], prior["version_uuid"]
