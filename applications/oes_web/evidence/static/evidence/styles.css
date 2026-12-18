@@ -18,3 +18,26 @@ nav{margin-top:2rem}.timeline{list-style:decimal;margin-left:.5rem;padding-left:
 .question-preview button{font:inherit;padding:.55rem .8rem}
 .question-preview a{display:inline-block;padding:.2rem 0}
 .question-preview :is(input,textarea,button):focus-visible{outline:3px solid #145c96;outline-offset:3px}
+
+.q2-preview { overflow-wrap: anywhere; }
+.q2-preview nav { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.q2-preview nav a {
+  padding: .5rem .8rem;
+  border: 1px solid #9cb9bb;
+  border-radius: .5rem;
+  color: #125957;
+  text-decoration: none;
+}
+.q2-preview nav a:hover { text-decoration: underline; }
+.q2-preview nav a[aria-current] { background: #09685d; color: white; font-weight: bold; }
+.q2-label { color: #116658; font-size: .85rem; font-weight: bold; letter-spacing: .06em; }
+.q2-ok { background: #dff3ed; border-left: 4px solid #15816f; padding: .8rem; }
+.q2-reference { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
+.q2-reference section { border: 1px solid #d7e3ec; border-radius: .6rem; margin: 0; padding: 1rem; }
+.q2-reference p { margin: 0; }
+.q2-text { white-space: pre-wrap; }
+.q2-proposal { border-top: 4px solid #128270; }
+.q2-proposal .q2-text { font: 1.35rem/1.45 Georgia, serif; }
+.q2-proposal ul { margin: 0; padding-left: 1.3rem; }
+.q2-proposal details { margin-top: 1rem; }
+.q2-proposal summary { cursor: pointer; font-weight: bold; }
