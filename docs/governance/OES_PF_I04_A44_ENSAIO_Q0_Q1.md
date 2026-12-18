@@ -20,12 +20,29 @@ Na nova janela autorizada, o leitor confirmou Q0 v1 corrente, uma versão, nenhu
 
 Em outro processo, o leitor confirmou `Q1_AND_HISTORICAL_Q0_VERIFIED`. Havia exatamente um recibo por comando e duas versões. A v1 histórica estava encerrada. A v2 vigente, com validade em aberto, apontava diretamente para a v1 e preservava o texto original. Ao final, o leitor observou zero sessões do escritor e zero transações preparadas. A cópia temporária voltou à base canônica limpa com a identificação privada desativada.
 
-### Retomada após a persistência
+### 18/12/2026 — A4.6-B concluída no Neon
 
-- **A4.6-B pendente.** Preparar offline o uso de `review` para registrar identidades e contagens de referência. Em janela própria, reapresentar o mesmo comando uma vez, conferir o mesmo resultado e testar a justificativa divergente com a mesma chave por `conflict`. Exigir `Q1_CONFLICT_VERIFIED` e comparar versões e recibos por leitura independente após cada prova. Não recriar Q0.
-- **A4.6-C pendente.** A chave já persistida permite testar repetição, mas não disputa pela criação. Preparar um cenário de primeira transição, aproveitando a espera observada no V7 apenas como evidência parcial. Não iniciar V9.
+O executor Django utilizou a mesma questão sintética de A, com base em `91c51b7d`. Antes das provas, `review` confirmou Q0 histórica e Q1 vigente. O leitor registrou em memória dois recibos e duas versões para comparação. A conferência ocorreu em transação somente leitura, com limites de 15 s por instrução e 2 s para bloqueio.
 
-As janelas V7, V8 e A4.6-A estão encerradas. Qualquer nova operação conectada exige autorização específica. Diante de resultado incerto, parar as escritas e reconciliar por leitura, sem reenvio automático. Manter identificadores privados, credenciais e controladores fora do repositório público. Q0 geral HARD HOLD, Q1 conectado HOLD, escrita HTTP bloqueada e E9 NO-GO.
+| Prova sequencial | Retorno do executor | Leitura independente após a prova |
+| --- | --- | --- |
+| Uma reapresentação do comando Q1 original | `Q1_VERIFIED` | Mesmos recibos e versões, sem nova transição. |
+| Uma tentativa com a mesma chave e apenas a justificativa alterada | `Q1_CONFLICT_VERIFIED` | O conteúdo original permaneceu íntegro. |
+
+Após cada prova, `review` retornou `Q1_AND_HISTORICAL_Q0_VERIFIED`. A comparação com a referência confirmou igualdade dos campos lidos dos recibos, das versões da entidade e dos textos da questão, inclusive identidades e vínculo v2 → v1. O leitor observou zero sessões do escritor e zero transações preparadas ao final. A cópia temporária voltou à base canônica limpa, com a identificação privada desativada.
+
+### A4.6-C pendente — proposta para avaliação offline
+
+A e B cobrem a persistência e a repetição sequencial. O V7 demonstrou espera em outra execução. Falta observar, no mesmo ensaio, a espera seguida de uma única transição e da recuperação do resultado pelo segundo processo. Preservar a questão de A e B. Sua chave já tem recibo.
+
+1. **Preparar a disputa.** Avaliar uma nova questão sintética, com Q0 v1 vigente e sem recibo Q1. Usar o executor existente e dois processos com a mesma proposta. Conferir a capacidade para dois escritores, a disponibilidade de Auth e do leitor e os limites de espera, transação e inatividade. Os 2 s de bloqueio de A4.6-B são uma referência, sem viabilidade demonstrada para a concorrência. Não iniciar V9.
+2. **Separar preparação e espera.** Avaliar uma pausa dos dois processos antes de `_Q0Transaction.lock_request`, após a devolução de Auth e a verificação inicial do leitor. Deixar o observador pronto. Avançar o primeiro processo até `find_receipt`, já com o bloqueio. Só então liberar o segundo para disputar a chave. A preparação também consome o prazo das transações abertas.
+3. **Comprovar a espera.** Confirmar por metadados que o primeiro bloqueia o segundo na mesma chave e que ainda não existe recibo Q1. Reservar margem para observação, retomada, gravação e commit. Liberar o primeiro a tempo de concluir a transição dentro do limite de espera do segundo. Devolver o leitor antes da verificação pós-commit. Ao adquirir o bloqueio, o segundo deve aguardar em `find_receipt` até o primeiro devolver Auth, respeitando os limites.
+4. **Verificar o resultado.** Exigir que o segundo processo recupere o mesmo resultado pelo recibo. Confirmar por leitura independente uma v1 histórica e uma única v2 vigente vinculada a ela, texto original preservado e um recibo por comando. Dois retornos de sucesso isolados são insuficientes.
+
+Se a observação e a conclusão não couberem nos limites, não iniciar a disputa nesse ambiente. O perfil atual exige o endpoint Neon. Um teste em PostgreSQL descartável exigiria configuração de teste separada, preservando essa restrição, e produziria evidência limitada a esse ambiente. Se a espera não for observada durante uma janela autorizada, registrar o resultado como inconclusivo e reconciliar por leitura, sem repetir automaticamente.
+
+As janelas V7, V8, A4.6-A e A4.6-B estão encerradas. Qualquer nova operação conectada exige autorização específica. Diante de resultado incerto, parar as escritas e reconciliar por leitura, sem reenvio automático. Manter identificadores privados, credenciais e controladores fora do repositório público. Q0 geral HARD HOLD, Q1 conectado HOLD, escrita HTTP bloqueada e E9 NO-GO.
 
 ## Referência histórica — desenho integrado A4.4/A4.5
 
