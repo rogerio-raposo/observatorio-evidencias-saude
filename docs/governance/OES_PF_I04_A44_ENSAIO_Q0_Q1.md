@@ -1,8 +1,8 @@
 # PF-I04-A4.4 — Roteiro do ensaio supervisionado Q0 → Q1
 
-## Decisão vigente de 17/12/2026 — A4.6 em três etapas
+## Decisão de 17/12/2026 — A4.6 em três etapas
 
-O responsável aprovou a separação dos objetivos segundo o [Documento 362, seção 5.2](362-decisao-simplificacao-proporcional-governanca-tecnica-oes-cp329.md). Esta decisão substitui a sequência integrada original como próximo passo. A seção histórica abaixo preserva os critérios técnicos aplicáveis. **Nenhuma janela de execução está aberta.**
+O responsável aprovou a separação dos objetivos segundo o [Documento 362, seção 5.2](362-decisao-simplificacao-proporcional-governanca-tecnica-oes-cp329.md). As três etapas foram concluídas em 18/12/2026. A seção histórica abaixo preserva os critérios técnicos aplicáveis. **Nenhuma janela de execução está aberta.**
 
 | Etapa | Pergunta e procedimento | Evidência necessária |
 | --- | --- | --- |
@@ -31,18 +31,25 @@ O executor Django utilizou a mesma questão sintética de A, com base em `91c51b
 
 Após cada prova, `review` retornou `Q1_AND_HISTORICAL_Q0_VERIFIED`. A comparação com a referência confirmou igualdade dos campos lidos dos recibos, das versões da entidade e dos textos da questão, inclusive identidades e vínculo v2 → v1. O leitor observou zero sessões do escritor e zero transações preparadas ao final. A cópia temporária voltou à base canônica limpa, com a identificação privada desativada.
 
-### A4.6-C pendente — proposta para avaliação offline
+### 18/12/2026 — A4.6-C concluída no Neon
 
-A e B cobrem a persistência e a repetição sequencial. O V7 demonstrou espera em outra execução. Falta observar, no mesmo ensaio, a espera seguida de uma única transição e da recuperação do resultado pelo segundo processo. Preservar a questão de A e B. Sua chave já tem recibo.
+**A primeira transição concorrente produziu uma única v2.** A e B usaram a mesma proposta e a mesma chave em dois processos Django. A questão de A4.6-A/B permaneceu fora da disputa.
 
-1. **Preparar a disputa.** Avaliar uma nova questão sintética, com Q0 v1 vigente e sem recibo Q1. Usar o executor existente e dois processos com a mesma proposta. Conferir a capacidade para dois escritores, a disponibilidade de Auth e do leitor e os limites de espera, transação e inatividade. Os 2 s de bloqueio de A4.6-B são uma referência, sem viabilidade demonstrada para a concorrência. Não iniciar V9.
-2. **Separar preparação e espera.** Avaliar uma pausa dos dois processos antes de `_Q0Transaction.lock_request`, após a devolução de Auth e a verificação inicial do leitor. Deixar o observador pronto. Avançar o primeiro processo até `find_receipt`, já com o bloqueio. Só então liberar o segundo para disputar a chave. A preparação também consome o prazo das transações abertas.
-3. **Comprovar a espera.** Confirmar por metadados que o primeiro bloqueia o segundo na mesma chave e que ainda não existe recibo Q1. Reservar margem para observação, retomada, gravação e commit. Liberar o primeiro a tempo de concluir a transição dentro do limite de espera do segundo. Devolver o leitor antes da verificação pós-commit. Ao adquirir o bloqueio, o segundo deve aguardar em `find_receipt` até o primeiro devolver Auth, respeitando os limites.
-4. **Verificar o resultado.** Exigir que o segundo processo recupere o mesmo resultado pelo recibo. Confirmar por leitura independente uma v1 histórica e uma única v2 vigente vinculada a ela, texto original preservado e um recibo por comando. Dois retornos de sucesso isolados são insuficientes.
+Na primeira janela de C, o registro de uma nova Q0 não teve confirmação inequívoca na captura. As escritas pararam. Em outro processo, `review-q0` retornou `Q0_VERIFIED` e a leitura confirmou v1 vigente, um recibo Q0 e nenhum Q1. O registro não foi reenviado. A captura passou a distinguir código de retorno, marcador, saída adicional e erro. O motivo da primeira falha de confirmação permanece indeterminado.
 
-Se a observação e a conclusão não couberem nos limites, não iniciar a disputa nesse ambiente. O perfil atual exige o endpoint Neon. Um teste em PostgreSQL descartável exigiria configuração de teste separada, preservando essa restrição, e produziria evidência limitada a esse ambiente. Se a espera não for observada durante uma janela autorizada, registrar o resultado como inconclusivo e reconciliar por leitura, sem repetir automaticamente.
+Na janela seguinte, o leitor reconfirmou a mesma Q0. O observador identificou as sessões por `pg_backend_pid()`, pois os identificadores do driver divergiram. Dez consultas sem contenção levaram de 117 a 126 ms. O limite de espera por bloqueio permaneceu em 2 s.
 
-As janelas V7, V8, A4.6-A e A4.6-B estão encerradas. Qualquer nova operação conectada exige autorização específica. Diante de resultado incerto, parar as escritas e reconciliar por leitura, sem reenvio automático. Manter identificadores privados, credenciais e controladores fora do repositório público. Q0 geral HARD HOLD, Q1 conectado HOLD, escrita HTTP bloqueada e E9 NO-GO.
+| Momento | Evidência |
+| --- | --- |
+| Antes da disputa | A preparou a v2 e o recibo dentro da transação aberta. B estava pronto para disputar a chave. |
+| Espera observada | Na mesma chave de solicitação, `pg_locks` mostrou a trava concedida a A e pendente para B. `pg_blocking_pids` confirmou A como bloqueador de B. Nenhum recibo Q1 estava visível ao leitor. |
+| Confirmação de A | A supervisão liberou A para confirmar aos 120 ms. B alcançou a pausa antes da consulta do recibo aos 243 ms. Ambos os tempos partem do sinal de início de B e não medem a duração exata da trava ou do commit. |
+| Recuperação por B | A retornou `Q1_VERIFIED` e encerrou normalmente. Após a devolução de Auth, B leu o recibo esperado, sem entrar no caminho de criação, e retornou `Q1_VERIFIED`. Ambos saíram com código zero. |
+| Revisão em outro processo | `Q1_AND_HISTORICAL_Q0_VERIFIED`. Uma entidade, duas versões e exatamente um recibo por comando. A v1 estava encerrada, a v2 vigente sem data final apontava para a v1 e o texto original foi preservado. |
+
+Ao final, o leitor observou zero sessões de escrita, de Auth ou de outros leitores do perfil, zero transações preparadas e nenhuma trava dos escritores ou da chave examinada. As conexões foram fechadas. Após a interrupção da sessão do navegador, o diretório temporário já estava ausente. Não foi possível confirmar a restauração manual da cópia privada. A identificação no código canônico permanece desativada.
+
+**A4.6 encerrada para o cenário sintético.** Nenhuma janela aberta ou autorização reutilizável. Não repetir as provas. Q0 geral HARD HOLD, Q1 conectado HOLD, escrita HTTP bloqueada e E9 NO-GO. Ver [CP352](../../archive/handoffs/oes/OES_Continuidade_2026-12-18_CP352.md).
 
 ## Referência histórica — desenho integrado A4.4/A4.5
 
