@@ -52,6 +52,14 @@ Preferir mecanismos nativos dos frameworks, opções explícitas e reversíveis 
 
 **Invariantes:** Marco B OPEN; Q0 geral HARD HOLD; Q1 conectado HOLD; E9 NO-GO; Fase 4 CLOSED_METHODOLOGICAL_DOCUMENTARY_ONLY; Fase 5 NOT_STARTED; P1/P2/D3; _require_release() incondicionalmente HOLD; HTTP mutante 423; ausência de retry automático. Este complemento **não autoriza** conexão Neon/PostgreSQL, SQL, grants/roles, credenciais, deploy, exposição pública, dados reais, custos nem promoção de gates. O alcance histórico da seção 6 abaixo permanece o da decisão de 2026-10-28.
 
+## 5.2. Proporcionalidade dos ensaios do piloto — decisão de 17/12/2026
+
+**Começar pelo menor teste que responda à pergunta funcional.** Se um ensaio combina persistência, idempotência e concorrência, demonstrar primeiro a transição simples pelo executor da aplicação. Isolar depois as propriedades que exigem repetição controlada ou simultaneidade. Manter cada requisito pendente até obter a evidência correspondente.
+
+Preferir o ORM, as transações nativas do Django e a verificação independente já disponível. Se a instrumentação impedir a observação do resultado funcional, rever o desenho antes de ampliar prazos, criar outro controlador ou repetir o ensaio. Justificar a complexidade adicional pela hipótese nova, pela evidência que falta e pela insuficiência concreta do mecanismo existente. Registrar essa justificativa no próprio despacho, sem criar outro documento ou etapa de aprovação.
+
+Reutilizar a evidência dentro do seu alcance. Um timeout do observador deixa a medição inconclusiva. Não prova defeito na aplicação, falha do banco nem rollback. Uma simplificação mantém os controles de integridade, os limites de autorização e a parada diante de resultado incerto. Ver a [aplicação ao ensaio Q1](OES_PF_I04_A44_ENSAIO_Q0_Q1.md).
+
 ## 6. Alcance exato da aprovação e ponto seguinte
 A autorização recebida compreende **exclusivamente a formalização documental** desta decisão e um checkpoint de continuidade. Não autoriza SQL Neon (inclusive SELECT anteriormente bloqueado), alterações de roles/grants/credenciais, secrets, workflows conectados, deploy, coleta factual, dados reais ou serviços pagos.
 

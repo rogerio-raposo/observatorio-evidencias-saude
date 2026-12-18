@@ -1,3 +1,9 @@
+## 2026-12-17 — A4.6 | Adendo ao CP351
+
+**Decisão de 17/12/2026 · A4.6 aprovada.** O [roteiro Q1](docs/governance/OES_PF_I04_A44_ENSAIO_Q0_Q1.md) passa a separar persistência, idempotência e concorrência. Aplicar o [Documento 362, seção 5.2](docs/governance/362-decisao-simplificacao-proporcional-governanca-tecnica-oes-cp329.md). Próxima atividade limitada à revisão offline de A4.6-A e da possível reutilização de Q0. Não iniciar V9 nem repetir ensaios. As autorizações V7/V8 foram consumidas. Gates preservados.
+
+V7 demonstrou espera pelo lock. V8 expirou durante a observação. Q0 verificada, recibo Q1 ausente, persistência Q1 e concorrência completa inconclusivas. Q0 geral HARD HOLD, Q1 conectado HOLD, escrita HTTP bloqueada e E9 NO-GO. A próxima etapa indicada no registro de novembro foi substituída por este adendo.
+
 ## 2026-11-21 — CP351: Django First Q0→Q1 e ensaio A4.4 preparado
 - **Checkpoint vigente:** [CP351](archive/handoffs/oes/OES_Continuidade_2026-11-21_CP351.md), integrado pelo [PR #56](https://github.com/rogerio-raposo/observatorio-evidencias-saude/pull/56). A base de elaboração foi `72c68b7cbb882e98b0fff086a46ccb4eaa494a89`; reconfirmar `main` pelo Freshness Gate antes de qualquer trabalho.
 - **Atualização de 16/12/2026.** O responsável adotou o [ChatGPT Work para coordenação e execução assistida](docs/governance/OES_ESTRATEGIA_DESENVOLVIMENTO_CHATGPT_CODEX_GITHUB_2026-11-07.md). O CP351 e os limites do ensaio A4.4 permanecem inalterados.

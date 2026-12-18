@@ -1,8 +1,26 @@
 # PF-I04-A4.4 — Roteiro do ensaio supervisionado Q0 → Q1
 
+## Decisão vigente de 17/12/2026 — A4.6 em três etapas
+
+O responsável aprovou a separação dos objetivos segundo o [Documento 362, seção 5.2](362-decisao-simplificacao-proporcional-governanca-tecnica-oes-cp329.md). Esta decisão substitui a sequência integrada original como próximo passo. A seção histórica abaixo preserva os critérios técnicos aplicáveis. **Nenhuma janela de execução está aberta.**
+
+| Etapa | Pergunta e procedimento | Evidência necessária |
+| --- | --- | --- |
+| A4.6-A · Persistência | Uma única proposta Q1 pelo executor Django existente, sem concorrência induzida nem controlador adicional. | Revisão independente confirma Q0 v1 histórica, Q1 v2 corrente com validade em aberto, vínculo direto entre versões, texto original preservado e exatamente um recibo por comando. |
+| A4.6-B · Idempotência | Só após confirmar A, reapresentar sequencialmente o mesmo comando e testar divergência de conteúdo com a mesma chave. | Mesmo resultado no replay, conflito na divergência e identidades e contagens inalteradas na revisão. Replay planejado não é repetição após falha incerta. |
+| A4.6-C · Concorrência | Usar cenário adequado à primeira transição concorrente, com nova questão sintética se necessário. Reaproveitar a evidência de espera do V7 dentro do seu alcance. | Demonstrar espera, uma única transição e replay pelo segundo processo, com leitura independente. Um recibo já existente não demonstra disputa pela criação. Distinguir PostgreSQL descartável de Neon. |
+
+**Evidência acumulada.** O V7 demonstrou B aguardando o lock de A. A parou sem confirmação de persistência. No V8, o prazo de nove segundos incluiu a preparação de B e a abertura do observador. O prazo expirou sem comprovação da espera. A simulação offline reproduziu esse resultado com e sem bloqueio simulado. A causa das interrupções permanece indeterminada. Nas reconciliações, Q0 foi verificada com um recibo v1, sem recibo Q1, sessões writer ou locks advisory remanescentes. A concorrência completa segue pendente.
+
+**Retomada.** Suspender a evolução dos controladores e a criação de V9. Revisar offline o caminho A4.6-A e avaliar se é seguro reaproveitar Q0. A revisão deve distinguir uma questão ainda corrente de um resultado Q1 incerto. A ausência isolada do recibo não basta para autorizar nova tentativa. Não recriar Q0 nem reenviar Q1 automaticamente. Preservar as evidências e manter dados da fixture, credenciais e controladores fora do repositório público.
+
+As autorizações V7 e V8 foram consumidas. Qualquer operação conectada requer autorização específica e delimitada, com pré-condições, recuperação e verificação final. Em caso de dúvida, interromper escritas e reconciliar por leitura. Permanecem os bloqueios de Q0 geral, Q1 conectado, HTTP mutante e E9.
+
+## Referência histórica — desenho integrado A4.4/A4.5
+
 Preparação offline A4.4/A4.5 sob CP351. O ensaio reaproveita a composição Q0 demonstrada na M3-C, a composição Q1 do PR #54 e a matriz de privilégios do PR #53, cujo GRANT mínimo já consta no CP351. Os registros e identificadores M3-C ficam intocados.
 
-## Proposta única de autorização operacional
+### Proposta única de autorização operacional
 
 Autorizar uma janela privada e supervisionada, com operador e responsável nomeados, para preflight somente leitura, um registro Q0 novo, duas propostas Q1 idênticas concorrentes para a mesma chave, uma prova de fingerprint divergente após confirmação e as consultas independentes de verificação e recuperação. A autorização deve identificar o commit experimental exato, o intervalo de tempo (inclusive reconciliação), o UUID v4 novo, o PK Django do preparador sintético, seu ator persistido e o destino aprovado `br-gentle-hall-b6jaxehf` / `oes_sandbox`. Os efeitos previstos no banco se limitam a uma nova questão, sua versão Q0 e seu recibo, mais uma versão Q1, o encerramento da versão Q0 e um recibo Q1. A autorização da janela não libera HTTP, Q1 geral, alteração de ACL ou qualquer registro M3-C.
 
@@ -12,7 +30,7 @@ Autorizar uma janela privada e supervisionada, com operador e responsável nomea
 - Confirmar capacidade disponível para dois writers simultâneos, pelo menos um reader e um Auth livre nas fases que o exigem, considerando `rolconnlimit`, limites globais/endpoint e outros clientes. Conferir `connect_timeout` do cliente, `statement_timeout` e `lock_timeout` efetivos e o orçamento para pausas considerando `idle_in_transaction_session_timeout` e, se suportado, `transaction_timeout`. Se houver somente um slot writer disponível, o ensaio concorrente é inviável nessa janela. Um único slot Auth é compatível sob a ordenação abaixo; se estiver ocupado por outro processo ou não puder ser devolvido e reutilizado, parar. Não alterar limites do servidor para obter um resultado.
 - Confirmar responsável pela interrupção, prazo para D3, custódia de credenciais e procedimento P2 de incidente/recuperação. Preservar a branch de segurança preexistente. D3 observa os registros e recibos do ensaio; restauração eventual é outro procedimento, fora da autorização desta janela.
 
-## Sequência de execução supervisionada
+### Sequência de execução supervisionada
 
 No diretório `applications/oes_web`, cada invocação usa `OES_PF_I04_A44_APPROVED_SHA` igual ao SHA experimental e `OES_PF_I04_A44_TRIAL` igual ao UUID canônico, com `--run-id <uuid> --user-id <pk> --actor <ator persistido>`. A entrada é `python -m scripts.pf_i04_a44_trial <fase>`. Nenhum segredo deve ir nos argumentos ou no registro de evidência.
 
@@ -21,7 +39,7 @@ No diretório `applications/oes_web`, cada invocação usa `OES_PF_I04_A44_APPRO
 3. Executar `review` depois das duas conclusões. Exigir `Q1_AND_HISTORICAL_Q0_VERIFIED`. Registrar por leitura independente um recibo imutável de cada comando, uma versão 1 superseded, uma versão 2 corrente com `valid_to` nulo, vínculo direto entre UUIDs e texto original preservado. A chave Q1 deve apontar para o mesmo resultado nas duas invocações. Guardar evidência da espera e das cardinalidades, pois dois códigos de sucesso sozinhos não demonstram concorrência.
 4. Executar `conflict` somente com Q1 já confirmada. O executor verifica o recibo original pelo reader antes de enviar a mesma chave com justificativa divergente. Exigir `Q1_CONFLICT_VERIFIED` e repetir apenas `review` para verificar que recibos e versões permanecem com as mesmas identidades e cardinalidades.
 
-## Resultado incerto e encerramento
+### Resultado incerto e encerramento
 
 Uma falha ou a perda de resposta encerra novas admissões de escrita. Registrar fases e IDs, aguardar o encerramento das sessões e usar apenas `review` pelo reader para Q1. Se a incerteza ocorreu durante `register`, usar somente `review-q0`, que chama a recuperação independente Q0 pelo comando derivado deste UUID. As duas fases de recuperação usam Auth para validar identidade e apenas o reader para dados científicos. Q1 ausente ou inconsistente é inconclusivo. Timeout, desconexão ou resposta ausente não provam rollback. A existência de um recibo íntegro permite observar o resultado, mas não comprova que um processo recebeu a confirmação de COMMIT. A perda de confirmação é exercitada pelos fakes offline. Qualquer injeção real de falha exige uma hipótese e autorização próprias.
 
